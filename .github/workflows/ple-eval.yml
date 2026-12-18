@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       tasks:
-        description: 'Task limit or subset (leave blank for all 29)'
+        description: 'Task name or blank for all'
         required: false
-        default: ''
+        default: 'foundation-strategy'
 permissions:
   contents: write
 jobs:
@@ -22,20 +22,18 @@ jobs:
         with:
           repository: google-research/ple
           path: ple
-      - name: Install uv
+      - name: Install uv & harbor
         uses: astral-sh/setup-uv@v5
+      - name: Install harbor
+        run: uv tool install harbor==0.20.0 --with websockets
       - name: Run dev evaluation
         working-directory: ple
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          uv run python -m kit check ../ple-agent || true
-          if [ -n "${{ inputs.tasks }}" ]; then
-            uv run python eval/run.py ../ple-agent --tasks "${{ inputs.tasks }}"
-          else
-            uv run python eval/run.py ../ple-agent
-          fi
+          uv run python eval/run.py ../ple-agent --tasks "${{ inputs.tasks }}"
       - name: Upload updated artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ple-upgraded-artifacts
