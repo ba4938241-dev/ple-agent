@@ -1,0 +1,25 @@
+name: PLE Kit Check
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout submission repo
+        uses: actions/checkout@v4
+        with:
+          path: ple-agent
+      - name: Checkout official PLE kit
+        uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          path: ple
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Run kit check & artifacts
+        working-directory: ple
+        run: |
+          uv run python -m kit check ../ple-agent
+          uv run python -m kit artifacts ../ple-agent
