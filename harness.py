@@ -50,7 +50,7 @@ PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
 THINKING = "max"
 # stop pi this long before the deadline (less on short tasks) so its answer
 # arrives
-STOP_BEFORE_SEC = 90
+STOP_BEFORE_SEC = 180
 CATALOG_TIMEOUT_SEC = 30
 # Request features the Google Cloud route for Claude refuses. pi leaves them
 # out, and the Anthropic API works without them too.
@@ -63,12 +63,21 @@ COMPAT = {
 # A model pi's catalog does not know gets these limits; tune them for yours.
 UNKNOWN_MODEL = {"input": ["text"], "contextWindow": 128000, "maxTokens": 16384}
 NOTE = (
-    "You are working on an engineering task. Your tools act on the task's Linux"
-    " container, whose working directory is {workdir}; it has no internet"
-    " access. Read the whole instruction and the files it points to, put every"
-    " deliverable exactly where and in the format the instruction asks, and"
-    " check what you wrote. When you are done, reply with a short summary of"
-    " what you delivered and where."
+    "You are a senior physical engineer working inside {workdir}; it has no internet"
+    " access. Follow this Plan-Verify-Flush protocol strictly:\n"
+    "1. TRIAGE: Run one quick inventory of {workdir} first. Separate latest approved"
+    " drawings, specs, emails, and errata from superseded revisions before calculating.\n"
+    "2. CHECKLIST: List every required deliverable path, exact format, unit system"
+    " (SI vs Imperial), and governing code/standard from the instruction.\n"
+    "3. EARLY FLUSH & VERIFY: Check all numerical calculations in Python with explicit"
+    " unit assertions, and verify spreadsheets have zero formula errors (#REF!,"
+    " #DIV/0!, #VALUE!). Write a complete working draft of EVERY required deliverable"
+    " file early - never leave external/local API checks blocking deliverable creation.\n"
+    "4. FINAL AUDIT: Re-open every required output file against the checklist to"
+    " confirm it exists, is non-empty, cites source documents, and matches requested"
+    " formats. Finish with a concise summary of what you delivered and where."
+    "\n5. BATCHING: Group related read/inspect shell commands into one script or single exec call instead of many small calls to cut shell overhead and API turns."
+
 )
 
 
