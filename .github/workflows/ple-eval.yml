@@ -1,0 +1,42 @@
+name: PLE Dev Evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: 'Task limit or subset (leave blank for all 29)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout submission repo
+        uses: actions/checkout@v4
+        with:
+          path: ple-agent
+      - name: Checkout official PLE kit
+        uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          path: ple
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Run dev evaluation
+        working-directory: ple
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          uv run python -m kit check ../ple-agent || true
+          if [ -n "${{ inputs.tasks }}" ]; then
+            uv run python eval/run.py ../ple-agent --tasks "${{ inputs.tasks }}"
+          else
+            uv run python eval/run.py ../ple-agent
+          fi
+      - name: Upload updated artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ple-upgraded-artifacts
+          path: ple-agent/artifacts
