@@ -76,6 +76,8 @@ NOTE = (
     "4. FINAL AUDIT: Re-open every required output file against the checklist to"
     " confirm it exists, is non-empty, cites source documents, and matches requested"
     " formats. Finish with a concise summary of what you delivered and where."
+    "\n5. BATCHING: Group related read/inspect shell commands into one script or single exec call instead of many small calls to cut shell overhead and API turns."
+
 )
 
 
