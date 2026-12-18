@@ -30,6 +30,7 @@ jobs:
         working-directory: ple
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           uv run python eval/run.py ../ple-agent --tasks "${{ inputs.tasks }}"
       - name: Upload updated artifacts
