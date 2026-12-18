@@ -16,6 +16,7 @@ jobs:
       - name: Checkout submission repo
         uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           path: ple-agent
       - name: Checkout official PLE kit
         uses: actions/checkout@v4
