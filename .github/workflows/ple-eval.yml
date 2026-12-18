@@ -36,8 +36,17 @@ jobs:
           uv run python eval/run.py ../ple-agent --tasks "${{ inputs.tasks }}"
       - name: Print debug logs
         if: always()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          find ple/runs -maxdepth 6 -type f \( -name "harbor.log" -o -name "*.err" -o -name "*stderr*" -o -name "*agent*.log" -o -name "*serve*.log" \) -exec sh -c 'echo "=== $1 ==="; tail -n 40 "$1"' _ {} \; 2>/dev/null | head -n 220 || true
+          echo '=== FILES ==='
+          find ple/runs -type f | head -n 35
+          echo '=== AGENT LOGS ==='
+          find ple/runs -type f \( -path '*/agent/*' -o -name 'result.json' \) ! -name 'trajectory.json' -exec sh -c 'echo "--- $1 ---"; tail -n 25 "$1"' _ {} \; 2>/dev/null | head -n 140 || true
+          echo '=== GEMINI CHECK ==='
+          CODE=$(curl -sS -o /tmp/g.json -w '%{http_code}' "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}" -H 'Content-Type: application/json' -d '{"contents":[{"parts":[{"text":"ok"}]}]}')
+          echo "HTTP=$CODE"
+          head -c 300 /tmp/g.json; echo
       - name: Upload updated artifacts
         if: always()
         uses: actions/upload-artifact@v4
