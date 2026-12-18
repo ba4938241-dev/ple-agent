@@ -44,7 +44,7 @@ jobs:
           echo '=== AGENT LOGS ==='
           find ple/runs -type f \( -path '*/agent/*' -o -name 'result.json' \) ! -name 'trajectory.json' -exec sh -c 'echo "--- $1 ---"; tail -n 25 "$1"' _ {} \; 2>/dev/null | head -n 140 || true
           echo '=== GEMINI CHECK ==='
-          CODE=$(curl -sS -o /tmp/g.json -w '%{http_code}' "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}" -H 'Content-Type: application/json' -d '{"contents":[{"parts":[{"text":"ok"}]}]}')
+          CODE=$(curl -sS -o /tmp/g.json -w '%{http_code}' "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}" -H 'Content-Type: application/json' -d '{"contents":[{"parts":[{"text":"ok"}]}]}')
           echo "HTTP=$CODE"
           head -c 300 /tmp/g.json; echo
       - name: Upload updated artifacts
